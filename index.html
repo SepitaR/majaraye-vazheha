@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماجرای واژه‌ها | سفر املایی از رشت تا کربلا</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="game-header">
+        <h1>ماجرای واژه‌ها</h1>
+        <p>سفر املایی از رشت تا کربلا</p>
+    
+        <div class="player-name-box">
+            <span>نام مسافر:</span>
+            <input
+                type="text"
+                id="playerName"
+                placeholder="اسم خودت رو بنویس..."
+                maxlength="20"
+            >
+            <span class="player-icon">🧕🏻</span>
+        </div>
+
+        <div class="score-box">
+            ⭐ امتیاز: <span id="scoreDisplay">۰</span>
+        </div>
+    </header>
+
+    <main class="game-container">
+
+        <section class="map-section">
+
+            <div class="map-wrapper" id="mapWrapper">
+
+                <!-- تصویر اصلی نقشه -->
+                <img
+                    src="map.jpeg"
+                    alt="نقشه سفر از رشت تا آستانه حرم"
+                    class="game-map"
+                >
+
+                <!-- نشانگر دایره‌ای بازیکن -->
+                <div class="player-token" id="playerToken">
+                    🧕🏻
+                </div>
+
+                <!-- نقاط چهار ایستگاه اول -->
+                <div class="map-points" id="mapPoints">
+
+                    <!-- رشت -->
+                    <button class="map-point" data-station="rasht" data-question="0" aria-label="سؤال اول رشت"></button>
+                    <button class="map-point" data-station="rasht" data-question="1" aria-label="سؤال دوم رشت"></button>
+                    <button class="map-point" data-station="rasht" data-question="2" aria-label="سؤال سوم رشت"></button>
+
+                    <!-- قزوین -->
+                    <button class="map-point" data-station="qazvin" data-question="0" aria-label="سؤال اول قزوین"></button>
+                    <button class="map-point" data-station="qazvin" data-question="1" aria-label="سؤال دوم قزوین"></button>
+                    <button class="map-point" data-station="qazvin" data-question="2" aria-label="سؤال سوم قزوین"></button>
+
+                    <!-- کرمانشاه -->
+                    <button class="map-point" data-station="kermanshah" data-question="0" aria-label="سؤال اول کرمانشاه"></button>
+                    <button class="map-point" data-station="kermanshah" data-question="1" aria-label="سؤال دوم کرمانشاه"></button>
+                    <button class="map-point" data-station="kermanshah" data-question="2" aria-label="سؤال سوم کرمانشاه"></button>
+
+                    <!-- مرز خسروی -->
+                    <button class="map-point" data-station="khosravi" data-question="0" aria-label="سؤال اول مرز خسروی"></button>
+                    <button class="map-point" data-station="khosravi" data-question="1" aria-label="سؤال دوم مرز خسروی"></button>
+                    <button class="map-point" data-station="khosravi" data-question="2" aria-label="سؤال سوم مرز خسروی"></button>
+
+                    <button class="final-point"
+                             id="finalPoint"
+                            aria-label="فعالیت جمله‌سازی آستانه حرم">
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- پنجره نمایش سؤال -->
+        <div class="question-overlay" id="questionOverlay" hidden>
+
+            <section class="question-card">
+
+                <button class="close-question" id="closeQuestion" aria-label="بستن سؤال">
+                    ×
+                </button>
+
+                <div class="question-header">
+                    <span id="stationTitle">ایستگاه رشت</span>
+                    <span id="questionNumber">سؤال ۱ از ۳</span>
+                </div>
+
+                <h2 id="questionText">متن سؤال اینجا نمایش داده می‌شود.</h2>
+
+                <div class="answer-options" id="answerOptions">
+                    <!-- گزینه‌های سؤال با جاوااسکریپت ساخته می‌شوند -->
+                </div>
+
+                <div class="feedback" id="feedback" hidden>
+                    <p id="feedbackText"></p>
+                    <button id="retryButton" hidden>تلاش دوباره</button>
+                    <button id="nextButton" hidden>سؤال بعدی</button>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- مرحله نهایی جمله‌سازی -->
+        <section class="final-stage" id="finalStage" hidden>
+
+            <h2>آستانه حرم</h2>
+            <p>با واژه‌های آموخته‌شده، جمله‌ای زیبا درباره امام حسین و کربلا بنویس.</p>
+
+
+<div class="word-bank" id="wordBank">
+                <!-- واژه‌ها با جاوااسکریپت نمایش داده می‌شوند -->
+            </div>
+
+            <textarea
+                id="finalSentence"
+                placeholder="جمله‌ات را اینجا بنویس..."
+                rows="4"
+            ></textarea>
+
+            <button id="submitSentence">ثبت جمله</button>
+
+            <p id="sentenceFeedback" hidden></p>
+
+        </section>
+
+        <!-- پیام پایانی -->
+        <section class="ending-screen" id="endingScreen" hidden>
+
+            <div class="result-card">
+        
+                <p class="result-caption">✨ سفر تو به پایان رسید ✨</p>
+        
+                <h2>پایان ماجرای واژه‌ها!</h2>
+        
+                <div id="medalDisplay">🏅</div>
+        
+                <div class="result-name-line">
+                    <h3 id="resultName">مسافر عزیز</h3>
+                    <span id="resultEvaluation"></span>
+                </div>
+        
+                <p id="finalScore">امتیاز نهایی: ۰</p>
+        
+        
+                <div class="result-decoration">🌸 ✨ 🌸</div>
+        
+                <p>این سفر به پایان رسید، اما یادگیری همچنان ادامه دارد...</p>
+        
+            </div>
+        
+        </section>
+    </main>
+    <footer class="game-footer">
+        <p>درس چهاردهم فارسی پایه هشتم</p>
+        <p>دبیر ادبیات: فاطمه گلگلی | ناحیه ۲ رشت</p>
+        <p>سازنده بازی: سپیتا حاجی‌پور</p>
+        <p>پایه نهم | مدرسه گوهرشاد</p>
+    </footer>
+    <script src="script.js"></script>
+
+</body>
+</html>

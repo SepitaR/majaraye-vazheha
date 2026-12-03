@@ -1,0 +1,689 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --purple: #7966a8;
+    --purple-dark: #51416f;
+    --lavender: #eee8f8;
+    --pink: #e9b9cf;
+    --gold: #e8bb58;
+    --gold-light: #ffe4a0;
+    --cream: #fffaf1;
+    --text: #403650;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    background:
+    radial-gradient(circle at 10% 15%, #e9bfd8 0, transparent 30%),
+    radial-gradient(circle at 90% 25%, #bdd4f4 0, transparent 32%),
+    radial-gradient(circle at 50% 90%, #e8cce8 0, transparent 35%),
+    #e8dfef;
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button,
+textarea {
+    font-family: inherit;
+}
+
+/* سربرگ بازی */
+
+.game-header {
+    text-align: center;
+    padding: 28px 15px 18px;
+}
+
+.game-header h1 {
+    margin: 0;
+    font-size: clamp(25px, 5vw, 38px);
+    color: var(--purple-dark);
+    font-weight: 800;
+}
+
+.game-header p {
+    margin: 7px 0 0;
+    color: #89799e;
+    font-size: 15px;
+}
+
+/* محدوده اصلی */
+
+.game-container {
+    width: min(100% - 24px, 850px);
+    margin: 0 auto 40px;
+}
+
+/* نقشه */
+
+.map-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.map-wrapper {
+    position: relative;
+    width: min(100%, 620px);
+    overflow: hidden;
+    border-radius: 25px;
+    box-shadow: 0 12px 35px rgba(80, 65, 110, 0.17);
+    background: #e9e3f7;
+}
+
+.game-map {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.map-point {
+    position: absolute;
+    z-index: 10;
+    width: 6.8%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    appearance: none;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.map-point:hover,
+.map-point:disabled,
+.map-point.completed,
+.map-point.active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    filter: none;
+    opacity: 1;
+    animation: none;
+}
+
+/* مختصات ۱۳ نقطه روی نقشه نهایی */
+
+/* رشت */
+.map-point:nth-child(1) { left: 43.36%; top: 89.7%; }
+.map-point:nth-child(2) { left: 53.91%; top: 88.02%; }
+.map-point:nth-child(3) { left: 59.18%; top: 84.11%; }
+
+/* قزوین */
+.map-point:nth-child(4) { left: 54.49%; top: 72.00%; }
+.map-point:nth-child(5) { left: 62.30%; top: 68.36%; }
+.map-point:nth-child(6) { left: 67.77%; top: 65.10%; }
+
+/* کرمانشاه */
+.map-point:nth-child(7) { left: 41.60%; top: 56.00%; }
+.map-point:nth-child(8) { left: 36.72%; top: 53.13%; }
+.map-point:nth-child(9) { left: 44.34%; top: 50.00%; }
+
+/* مرز خسروی */
+.map-point:nth-child(10) { left: 62.89%; top: 46.09%; }
+.map-point:nth-child(11) { left: 60.55%; top: 40.76%; }
+.map-point:nth-child(12) { left: 52.73%; top: 38.28%; }
+
+/* آستانه حرم */
+.map-point:nth-child(13) { left: 52.73%; top: 26.95%; }
+
+.player-token {
+    position: absolute;
+    z-index: 5;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fff, #eee6ff);
+    border: 4px solid #9a80c7;
+    box-shadow: 0 4px 12px rgba(65, 45, 100, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 29px;
+    transform: translate(-50%, -50%);
+    left: 43.36%;
+    top: 89.7%;
+    transition: left 0.7s ease, top 0.7s ease;
+}
+
+/* پنجره سؤال */
+
+.question-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(43, 34, 60, 0.58);
+    backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    animation: fadeIn 0.25s ease;
+}
+
+
+.question-overlay[hidden],
+.feedback[hidden],
+.final-stage[hidden],
+.ending-screen[hidden],
+#retryButton[hidden],
+#nextButton[hidden] {
+    display: none;
+}
+
+.question-card {
+    position: relative;
+    width: min(100%, 520px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--cream);
+    border: 3px solid #e6d6f1;
+    border-radius: 25px;
+    padding: 30px 24px 25px;
+    box-shadow: 0 15px 45px rgba(30, 20, 50, 0.25);
+    animation: cardAppear 0.3s ease;
+}
+
+.close-question {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    left: auto;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f0e7f6;
+    color: var(--purple-dark);
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.question-header span:first-child {
+    background: var(--lavender);
+    color: var(--purple-dark);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.question-header span:last-child {
+    color: #9885a9;
+    font-size: 13px;
+}
+
+.question-card h2 {
+    font-size: 19px;
+    line-height: 2;
+    margin: 0 0 20px;
+    color: var(--text);
+}
+
+/* گزینه‌های پاسخ */
+
+.answer-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer-option {
+    min-height: 52px;
+    border: 2px solid #e5d9ef;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px;
+    transition: 0.2s;
+}
+
+.answer-option:hover {
+    background: #f1eafa;
+    border-color: #a48bc8;
+}
+
+.answer-option:disabled {
+    cursor: default;
+    opacity: 0.8;
+}
+
+.answer-option.correct {
+    background: #e2f4e7;
+    border-color: #77bd8c;
+    color: #287044;
+}
+
+.answer-option.wrong {
+    background: #fbe7e7;
+    border-color: #dc9999;
+    color: #a83e3e;
+}
+
+/* بازخورد پاسخ */
+
+.feedback {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 15px;
+    background: #f1ebf8;
+    text-align: center;
+}
+
+.feedback p {
+    line-height: 1.9;
+    margin: 0 0 12px;
+    font-weight: 600;
+}
+
+.feedback button,
+#submitSentence {
+    border: none;
+    border-radius: 12px;
+    background: var(--purple);
+    color: white;
+    padding: 11px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.feedback button:hover,
+#submitSentence:hover {
+    background: var(--purple-dark);
+}
+
+/* مرحله جمله‌سازی */
+
+.final-stage,
+.ending-screen {
+    width: min(100%, 620px);
+    margin: 25px auto;
+    background: var(--cream);
+    border: 2px solid #e5d8ee;
+    border-radius: 24px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(80, 65, 110, 0.12);
+}
+
+.final-stage h2,
+.ending-screen h2 {
+    color: var(--purple-dark);
+}
+
+.final-stage p,
+.ending-screen p {
+    line-height: 2;
+}
+
+.word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin: 20px 0;
+}
+
+.word-item {
+    border: 1px solid #cdbbe3;
+    background: #f0e9fa;
+    color: var(--purple-dark);
+    padding: 8px 13px;
+    border-radius: 18px;
+    font-weight: 600;
+}
+
+#finalSentence {
+    width: 100%;
+    resize: vertical;
+    min-height: 110px;
+    border: 2px solid #dfd1eb;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 2;
+    outline: none;
+}
+
+#finalSentence:focus {
+    border-color: #9c83c3;
+}
+
+/* انیمیشن‌ها */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* نمایش در موبایل */
+
+@media (max-width: 600px) {
+    .game-header {
+        padding-top: 20px;
+    }
+
+    .game-container {
+        width: calc(100% - 16px);
+    }
+
+    .map-wrapper {
+        border-radius: 17px;
+    }
+
+
+.player-token {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+        border-width: 3px;
+    }
+
+    .map-point {
+        width: 6%;
+    }
+
+    .question-card {
+        padding: 27px 16px 20px;
+        border-radius: 20px;
+    }
+
+    .question-card h2 {
+        font-size: 17px;
+    }
+
+    .answer-options {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .answer-option {
+        min-height: 46px;
+    }
+
+    .final-stage,
+    .ending-screen {
+        padding: 18px;
+    }
+}
+.player-name-box {
+    width: min(90%, 340px);
+    margin: 22px auto 5px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(120deg, #fff8f0, #f0e9fa);
+    border: 2px solid #e1d3ed;
+    border-radius: 18px;
+    box-shadow: 0 5px 16px rgba(90, 65, 120, 0.12);
+}
+
+.player-name-box span:first-child {
+    white-space: nowrap;
+    font-size: 13px;
+    color: #69577f;
+    font-weight: 700;
+}
+
+.player-name-box input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: #51416f;
+}
+
+.player-name-box input::placeholder {
+    color: #ad9fba;
+}
+
+.player-icon {
+    font-size: 25px;
+}
+
+/* حالت آزمایشی برای دیدن محل دکمه‌ها */
+.final-point {
+    position: absolute;
+    z-index: 20;
+    width: 5.5%;
+    aspect-ratio: 1;
+    left: 52.73%;
+    top: 26.95%;
+    transform: translate(-50%, -50%);
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* نمایش تیک سؤال‌های پاسخ‌داده‌شده */
+.map-point.completed {
+    background: #65b77b !important;
+    border: 2px solid white !important;
+    box-shadow: 0 0 0 2px #438f59 !important;
+}
+
+.map-point.completed::after {
+    content: "✓";
+    color: white;
+    font-size: 20px;
+    font-weight: 800;
+    transform: none;
+}
+.ending-screen {
+    display: block;
+}
+
+.ending-screen[hidden] {
+    display: none !important;
+}
+
+/* صفحه پایانی بازی */
+
+.ending-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    width: 100%;
+    height: 100dvh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: rgba(43, 34, 60, 0.65);
+    backdrop-filter: blur(7px);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.result-card {
+    width: min(100%, 430px);
+    margin: auto;
+    flex-shrink: 0;
+    padding: 12px 22px;
+    text-align: center;
+    background: linear-gradient(145deg, #fffaf1, #eee8f8);
+    border: 3px solid #e8bb58;
+    border-radius: 28px;
+    box-shadow: 0 15px 50px rgba(30, 20, 50, 0.3);
+    animation: cardAppear 0.45s ease;
+}
+
+.ending-screen[hidden] {
+    display: none !important;
+}
+
+.result-card {
+    width: min(100%, 430px);
+    padding: 12px 22px;
+    text-align: center;
+    background: linear-gradient(145deg, #fffaf1, #eee8f8);
+    border: 3px solid #e8bb58;
+    border-radius: 28px;
+    box-shadow: 0 15px 50px rgba(30, 20, 50, 0.3);
+    animation: cardAppear 0.45s ease;
+}
+
+.result-caption {
+    color: #a58a55;
+    font-weight: 700;
+}
+
+.result-card h2 {
+    color: #51416f;
+    font-size: 23px;
+}
+
+#medalDisplay {
+    font-size: 85px;
+    margin: 15px 0;
+    animation: medalAppear 0.7s ease;
+}
+
+#resultName {
+    color: #7966a8;
+    font-size: 22px;
+}
+
+#finalScore {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 18px;
+    background: #ffe4a0;
+    color: #604b25;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+#resultMessage {
+    color: #51416f;
+    font-weight: 700;
+    line-height: 2;
+}
+
+.result-decoration {
+    font-size: 24px;
+    margin: 15px 0;
+}
+
+@keyframes medalAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-20deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+.congratulation {
+    color: #d69a36;
+    font-size: 25px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+@media (max-width: 600px) {
+    .map-point.completed::after {
+        transform: translateY(-1px);
+        font-size: 15px;
+    }
+}
+
+/* اطلاعات سازنده و مشخصات بازی */
+.game-footer {
+    width: min(100% - 24px, 620px);
+    margin: 28px auto 22px;
+    padding: 18px 12px;
+    text-align: center;
+    border-top: 1px solid rgba(121, 102, 168, 0.3);
+    font-size: 17px;
+    line-height: 2;
+}
+
+.game-footer p {
+    margin: 6px 0;
+}
+
+/* مشخصات درس */
+.game-footer p:nth-child(1) {
+    color: #7966a8;
+    font-weight: 700;
+}
+
+/* مشخصات دبیر */
+.game-footer p:nth-child(2) {
+    
+    color: #399fc5;
+}
+
+/* مشخصات سازنده */
+.game-footer p:nth-child(3),
+.game-footer p:nth-child(4) {
+    
+    color: #b6537c;
+    font-weight: 700;
+
+
+}
+@media (max-width: 600px) {
+    .close-question {
+        top: 8px;
+        right: 8px;
+    }
+
+    .question-header {
+        padding-right: 35px;
+    }
+}
