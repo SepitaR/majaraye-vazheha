@@ -652,6 +652,7 @@ textarea {
     line-height: 2;
 }
 
+
 .game-footer p {
     margin: 6px 0;
 }
@@ -664,19 +665,26 @@ textarea {
 
 /* مشخصات دبیر */
 .game-footer p:nth-child(2) {
-    
     color: #399fc5;
 }
 
-/* مشخصات سازنده */
-.game-footer p:nth-child(3),
+/* طرح و ایده */
+.game-footer p:nth-child(3) {
+    color: #ca7b9c;
+    font-weight: 700;
+}
+
+/* طراح و برنامه‌نویس بازی */
 .game-footer p:nth-child(4) {
-    
     color: #b6537c;
     font-weight: 700;
-
-
 }
+
+/* پایه و مدرسه */
+.game-footer p:nth-child(5) {
+    color: #4c8da4;
+}
+
 @media (max-width: 600px) {
     .close-question {
         top: 8px;
